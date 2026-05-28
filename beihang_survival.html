@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>北航生存指南</title>
+<style>
+  :root {
+    --bg: #faf8ef; --card: #fff; --text: #776e65; --muted: #b0a090;
+    --accent: #8f7a66; --gold: #edc22e; --red: #e74c3c; --green: #27ae60;
+    --blue: #3498db; --yellow: #f39c12; --overlay: rgba(238,228,218,.73);
+    --radius: 12px; --shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%; overflow-x: hidden;
+    overscroll-behavior: none; touch-action: manipulation;
+  }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh; user-select: none;
+  }
+  .container {
+    width: 100%; max-width: 500px; min-height: 100vh; padding: 16px;
+    display: flex; flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .game-header {
+    text-align: center; margin-bottom: 12px;
+  }
+  .game-title {
+    font-size: clamp(24px, 7vw, 36px); font-weight: 800; color: var(--text);
+    margin-bottom: 2px;
+  }
+  .game-subtitle { font-size: 13px; color: var(--muted); }
+
+  /* ── Week & Progress ── */
+  .week-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .week-label {
+    font-weight: 700; font-size: 14px; white-space: nowrap;
+  }
+  .progress-track {
+    flex: 1; height: 10px; background: #e0d8c8; border-radius: 5px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #edc22e, #f59563);
+    border-radius: 5px; transition: width .4s;
+  }
+
+  /* ── Status Panel ── */
+  .status-panel {
+    background: var(--card); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .attr-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .attr-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+  .attr-name { font-size: 13px; font-weight: 600; width: 32px; flex-shrink: 0; }
+  .attr-bar-wrap {
+    flex: 1; height: 14px; background: #e8e0d8; border-radius: 7px; overflow: hidden;
+  }
+  .attr-bar-fill {
+    height: 100%; border-radius: 7px; transition: width .4s, background .4s;
+  }
+  .attr-val { font-size: 13px; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+  .attr-warn { color: var(--red); font-size: 11px; flex-shrink: 0; }
+
+  .bar-academics { background: linear-gradient(90deg, #3498db, #2980b9); }
+  .bar-social    { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+  .bar-health    { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+  .bar-happiness { background: linear-gradient(90deg, #f39c12, #e67e22); }
+  .bar-danger     { background: linear-gradient(90deg, #e74c3c, #e74c3c) !important; }
+  .bar-low        { background: linear-gradient(90deg, #f39c12, #f39c12) !important; }
+
+  .hospital-badge {
+    background: #fdecea; color: var(--red); font-size: 12px; font-weight: 600;
+    padding: 2px 10px; border-radius: 10px; text-align: center;
+  }
+
+  /* ── Event Card ── */
+  .event-card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 10px;
+    box-shadow: var(--shadow); animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .event-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .event-text {
+    font-size: 15px; line-height: 1.7; color: var(--text); margin-bottom: 14px;
+  }
+
+  /* ── Choices ── */
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choice-btn {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #f9f6f2; border: 2px solid transparent;
+    border-radius: 10px; padding: 12px 14px;
+    cursor: pointer; transition: all .15s; text-align: left;
+    font-family: inherit;
+  }
+  .choice-btn:hover {
+    border-color: #ccc0b0; background: #fff; transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  }
+  .choice-btn:active { transform: scale(.98); }
+  .choice-label {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: #fff;
+  }
+  .label-a { background: #27ae60; }
+  .label-b { background: #f39c12; }
+  .label-c { background: #8e44ad; }
+  .choice-text { font-size: 14px; flex: 1; line-height: 1.5; }
+  .choice-effects { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .choice-btn:hover .choice-effects { color: var(--text); }
+
+  /* ── Result Toast ── */
+  .toast {
+    background: var(--card); border-radius: 10px; padding: 12px 16px;
+    margin-bottom: 10px; box-shadow: var(--shadow);
+    font-size: 14px; animation: fadeIn .3s ease;
+    border-left: 4px solid var(--accent);
+  }
+  .toast .effect-delta { font-weight: 600; }
+  .delta-pos { color: var(--green); }
+  .delta-neg { color: var(--red); }
+
+  /* ── Achievement popup ── */
+  .ach-popup {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #2c3e50; color: #fff; padding: 14px 24px; border-radius: 30px;
+    font-size: 14px; font-weight: 700; z-index: 100;
+    animation: popIn .4s ease, popOut .4s ease 2s forwards;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap;
+  }
+  @keyframes popIn { 0% { opacity: 0; transform: translateX(-50%) translateY(-30px); } 100% { opacity: 1; transform: translateX(-50%) translateY(0); } }
+  @keyframes popOut { 0% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn {
+    background: var(--accent); color: #f9f6f2; border: none; border-radius: 8px;
+    padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: background .15s, transform .1s;
+    font-family: inherit;
+  }
+  .btn:hover { background: #9f8b77; }
+  .btn:active { transform: scale(.96); }
+  .btn-outline {
+    background: transparent; color: var(--accent); border: 2px solid var(--accent);
+  }
+  .btn-outline:hover { background: #f5f0e8; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+  /* ── Overlay ── */
+  .overlay {
+    position: fixed; inset: 0; background: var(--overlay);
+    display: flex; justify-content: center; align-items: center; z-index: 50;
+    animation: fadeIn .3s ease;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    background: #fff; border-radius: 16px; padding: 28px 24px;
+    max-width: 400px; width: 90%; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,.12);
+  }
+  .overlay-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .overlay-desc { font-size: 14px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+  .overlay-stats { margin-bottom: 16px; }
+
+  /* ── Welcome ── */
+  .welcome-icon { font-size: 64px; margin-bottom: 12px; }
+  .welcome-input {
+    width: 100%; max-width: 240px; padding: 10px 14px; border: 2px solid #ddd;
+    border-radius: 8px; font-size: 15px; text-align: center; margin-bottom: 12px;
+    font-family: inherit; outline: none;
+  }
+  .welcome-input:focus { border-color: var(--accent); }
+
+  /* ── Chart ── */
+  .chart-wrap { margin-top: 12px; }
+  .chart-wrap canvas { width: 100%; height: auto; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+
+  /* ── ACH list ── */
+  .ach-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  .ach-chip {
+    background: #fdf3d0; color: #8a6d14; font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 14px;
+  }
+
+  /* ── API key input ── */
+  .api-input {
+    width: 100%; max-width: 320px; padding: 10px 14px; border: 2px solid #ddd;
+    border-radius: 8px; font-size: 13px; text-align: center; margin-bottom: 4px;
+    font-family: 'Courier New', monospace; outline: none;
+  }
+  .api-input:focus { border-color: var(--accent); }
+  .api-status {
+    font-size: 11px; margin-bottom: 10px; font-weight: 600;
+  }
+  .api-status.on  { color: var(--green); }
+  .api-status.off { color: var(--muted); }
+  .api-indicator {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .api-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+  .api-dot.on  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .api-dot.off { background: #ccc; }
+
+  /* ── Overlay close button ── */
+  .overlay-close {
+    position: absolute; top: 12px; right: 16px;
+    background: none; border: none; font-size: 24px; color: #999;
+    cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    transition: color .15s, background .15s; line-height: 1;
+  }
+  .overlay-close:hover { color: #333; background: #f0f0f0; }
+  .overlay-card { position: relative; }
+
+  /* ── Ending summary (shown after closing overlay) ── */
+  .ending-summary {
+    background: var(--card); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 10px;
+    box-shadow: var(--shadow); text-align: center; animation: fadeIn .3s ease;
+  }
+  .ending-summary .end-title {
+    font-size: 22px; font-weight: 800; margin-bottom: 6px;
+  }
+  .ending-summary .end-desc {
+    font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.6;
+  }
+  .ending-summary .end-stats {
+    display: flex; justify-content: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .ending-summary .end-stat-item {
+    text-align: center; min-width: 56px;
+  }
+  .ending-summary .end-stat-val {
+    font-size: 22px; font-weight: 800;
+  }
+  .ending-summary .end-stat-label {
+    font-size: 11px; color: var(--muted);
+  }
+
+  /* ── Loading spinner ── */
+  .event-loading {
+    text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    display: inline-block; width: 24px; height: 24px; border: 3px solid #e0d8c8;
+    border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite;
+    margin-right: 8px; vertical-align: middle;
+  }
+
+  /* ── Footer hint ── */
+  .hint {
+    text-align: center; color: #ccc; font-size: 11px; margin-top: auto; padding: 16px 0 8px;
+  }
+
+  /* ── History panel ── */
+  .history-list { max-height: 50vh; overflow-y: auto; margin-bottom: 12px; }
+  .history-item {
+    background: #f9f6f2; border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 8px; cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    border: 2px solid transparent;
+  }
+  .history-item:hover { border-color: #ccc0b0; background: #fff; }
+  .history-item .hi-emoji { font-size: 28px; flex-shrink: 0; }
+  .history-item .hi-info { flex: 1; min-width: 0; }
+  .history-item .hi-title { font-weight: 700; font-size: 14px; }
+  .history-item .hi-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .history-item .hi-stats { font-size: 11px; color: var(--muted); }
+  .history-item .hi-delete {
+    background: none; border: none; color: #ccc; font-size: 18px;
+    cursor: pointer; padding: 4px 8px; border-radius: 4px;
+  }
+  .history-item .hi-delete:hover { color: var(--red); background: #fdecea; }
+  .history-empty { text-align: center; color: var(--muted); padding: 20px; font-size: 14px; }
+
+  /* ── Mode toggle ── */
+  .mode-toggle {
+    display: flex; gap: 0; margin-bottom: 12px;
+    border-radius: 10px; overflow: hidden; border: 2px solid #e0d8c8;
+    max-width: 240px; margin-left: auto; margin-right: auto;
+  }
+  .mode-btn {
+    flex: 1; padding: 10px 8px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 700; font-family: inherit;
+    transition: background .15s, color .15s;
+    background: #f9f6f2; color: var(--muted);
+  }
+  .mode-btn.active {
+    background: var(--accent); color: #f9f6f2;
+  }
+  .mode-btn:first-child { border-right: 2px solid #e0d8c8; }
+  .api-key-wrap { transition: all .25s; overflow: hidden; }
+  .api-key-wrap.hidden { max-height: 0; opacity: 0; margin: 0; pointer-events: none; }
+
+  /* ── Responsive ── */
+  @media (max-width: 400px) {
+    .container { padding: 10px; }
+    .status-panel { padding: 10px 12px; }
+    .event-card { padding: 14px; }
+    .choice-btn { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app">
+
+  <!-- ════════════ Header ════════════ -->
+  <div class="game-header">
+    <div class="game-title">🏫 北航生存指南</div>
+    <div class="game-subtitle">
+      Beihang University Survival Guide &nbsp;
+      <span class="api-indicator" id="apiIndicator" title="点击切换API模式">
+        <span class="api-dot off" id="apiDot"></span>
+        <span id="apiLabel">本地事件</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ════════════ Week / Progress ════════════ -->
+  <div class="week-bar">
+    <span class="week-label" id="weekLabel">第 1/16 周</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:6.25%"></div></div>
+  </div>
+
+  <!-- ════════════ Status Panel ════════════ -->
+  <div class="status-panel" id="statusPanel"></div>
+
+  <!-- ════════════ Action Buttons ════════════ -->
+  <div class="btn-row">
+    <button class="btn btn-sm" onclick="Game.restart()">🔄 新游戏</button>
+    <button class="btn btn-sm btn-outline" onclick="Game.save()">💾 存档</button>
+    <button class="btn btn-sm btn-outline" onclick="Game.load()">📂 读档</button>
+    <button class="btn btn-sm btn-outline" onclick="Game.showHistory()">📋 历史</button>
+  </div>
+
+  <!-- ════════════ Event Card ════════════ -->
+  <div id="eventArea"></div>
+  <div id="toastArea"></div>
+
+  <!-- ════════════ Ending Summary (shown after closing overlay) ════════════ -->
+  <div class="ending-summary" id="endingSummary" style="display:none"></div>
+
+  <!-- ════════════ Chart ════════════ -->
+  <div class="chart-wrap" id="chartWrap"></div>
+
+  <!-- ════════════ Footer ════════════ -->
+  <div class="hint">健康 ≤ 20 住院 · 快乐 ≤ 20 退学 · 连续两次住院强制休学</div>
+</div>
+
+<!-- ════════════ Welcome Overlay ════════════ -->
+<div class="overlay" id="welcomeOverlay">
+  <div class="overlay-card">
+    <div class="welcome-icon">🏫</div>
+    <div class="overlay-title">北航生存指南</div>
+    <div class="overlay-desc">
+      你将度过16周的学期生活。<br>
+      平衡 📖学业 🤝社交 💪健康 😊快乐<br>
+      每个选择都会影响你的大学命运。
+    </div>
+    <input class="welcome-input" id="nameInput" placeholder="输入你的名字" maxlength="12">
+    <br>
+    <div class="mode-toggle" id="modeToggle">
+      <button class="mode-btn active" id="modeOffline" onclick="Game.selectMode('offline')">📦 离线模式</button>
+      <button class="mode-btn" id="modeAI" onclick="Game.selectMode('ai')">🧠 AI 模式</button>
+    </div>
+    <div class="api-key-wrap hidden" id="apiKeyWrap">
+      <input class="api-input" id="apiKeyInput" placeholder="输入 DeepSeek API Key" maxlength="60" type="password">
+      <div class="api-status off" id="apiStatusHint">🔑 使用 DeepSeek AI 实时生成游戏事件</div>
+    </div>
+    <button class="btn" onclick="Game.start()" style="width:100%;max-width:240px">开始新学期</button>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted)">
+      <span id="saveHint"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ History Overlay ════════════ -->
+<div class="overlay hidden" id="historyOverlay">
+  <div class="overlay-card" style="max-width:440px;max-height:85vh;overflow-y:auto">
+    <button class="overlay-close" onclick="Game.closeHistory()">✕</button>
+    <div style="font-size:20px;font-weight:800;margin-bottom:12px;">📋 学期历史记录</div>
+    <div id="historyListContent" class="history-list"></div>
+    <button class="btn btn-outline btn-sm" onclick="Game.clearAllHistory()" style="width:100%">🗑 清空全部历史</button>
+  </div>
+</div>
+
+<!-- ════════════ Ending Overlay ════════════ -->
+<div class="overlay hidden" id="endingOverlay">
+  <div class="overlay-card" id="endingCard">
+    <button class="overlay-close" onclick="Game.closeEnding()" title="关闭查看学业报告">✕</button>
+    <div id="endingContent"></div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   北航生存指南 — Web 版
+   ================================================================ */
+const Game = (() => {
+
+  /* ────── 预设事件库 ────── */
+  const PRESET_EVENTS = [
+    { event: "高等数学期中考试临近，但你还没怎么复习。今晚室友约你通宵刷题，你怎么选？",
+      options: [
+        { text: "去图书馆通宵复习，拼一把！", effects: { academics: 8, health: -5, happiness: -3 } },
+        { text: "正常作息，明天开始有计划地复习", effects: { academics: 4, health: 2, happiness: 1 } },
+        { text: "反正还有时间，先打两把游戏放松一下", effects: { academics: -5, health: 1, happiness: 6, social: 2 } },
+      ]},
+    { event: "大作业 deadline 还剩三天，你发现队友基本没动。你在群里催了也没人回应。",
+      options: [
+        { text: "自己扛起大旗，熬夜把项目写完", effects: { academics: 10, health: -8, happiness: -5, social: -3 } },
+        { text: "私聊每个队友分配任务，软硬兼施", effects: { academics: 5, social: 4, happiness: -2 } },
+        { text: "摆烂了，随便交个半成品上去", effects: { academics: -8, happiness: 3, social: -1 } },
+      ]},
+    { event: "选课系统开放了，你发现一门很水的公选课和一门硬核但有用的专业课时间冲突。",
+      options: [
+        { text: "选硬核专业课，学真东西", effects: { academics: 7, happiness: -3, social: -1 } },
+        { text: "选水课，轻松拿学分", effects: { academics: -2, happiness: 5, health: 2 } },
+        { text: "都不选，去旁听另一门感兴趣的课", effects: { academics: 3, happiness: 4, social: 2 } },
+      ]},
+    { event: "老师突然宣布下周随堂测验，占总评15%。全班一片哀嚎。",
+      options: [
+        { text: "立刻制定复习计划，周末泡图书馆", effects: { academics: 6, health: -2, happiness: -2, social: -2 } },
+        { text: "找学霸借笔记，临时抱佛脚", effects: { academics: 3, social: 2, happiness: -1 } },
+        { text: "15%而已，期末发挥好就行", effects: { academics: -6, happiness: 3, health: 1 } },
+      ]},
+    { event: "你被抽中在课堂上做英文 presentation，但你口语不太好。",
+      options: [
+        { text: "每天早起练口语，对着镜子反复练", effects: { academics: 5, health: -2, happiness: -3, social: 2 } },
+        { text: "找英语好的同学帮忙改稿+陪练", effects: { academics: 3, social: 5, happiness: 1 } },
+        { text: "直接推掉，说身体不舒服", effects: { academics: -3, social: -3, happiness: 1, health: 2 } },
+      ]},
+    { event: "社团换届，学长学姐邀请你竞选部长。但你本身学业已经很忙了。",
+      options: [
+        { text: "参选！锻炼领导力还能认识更多人", effects: { social: 8, academics: -4, health: -3, happiness: 3 } },
+        { text: "婉拒，但承诺继续为社团出力", effects: { social: 2, academics: 1, happiness: 1 } },
+        { text: "直接退社，专心学业", effects: { academics: 4, social: -6, happiness: -2 } },
+      ]},
+    { event: "室友最近总是很晚回来，动静很大，严重影响你睡眠。",
+      options: [
+        { text: "直接和他/她好好谈一谈", effects: { social: 3, health: 3, happiness: -1 } },
+        { text: "戴耳塞忍忍，不想伤了和气", effects: { health: -3, happiness: -3, social: 1 } },
+        { text: "向辅导员反映，要求换宿舍", effects: { social: -4, health: 5, happiness: -2, academics: -1 } },
+      ]},
+    { event: "班级组织春游，但正好撞上你的一个重要实验课。",
+      options: [
+        { text: "翘实验去春游，青春只有一次！", effects: { happiness: 8, social: 6, academics: -6 } },
+        { text: "去上实验课，完事后再赶过去汇合", effects: { academics: 3, social: 2, happiness: 1, health: -2 } },
+        { text: "不去春游，专心做实验并多完成一组数据", effects: { academics: 5, social: -3, happiness: -3 } },
+      ]},
+    { event: "连续熬夜后，你开始感到头晕、注意力不集中。今天还发低烧了。",
+      options: [
+        { text: "立即去校医院，好好休息一天", effects: { health: 10, academics: -3, happiness: -1 } },
+        { text: "吃片退烧药硬撑着去上课", effects: { health: -5, academics: 1, happiness: -3 } },
+        { text: "回宿舍睡一整天，课先不上了", effects: { health: 5, academics: -5, happiness: 2 } },
+      ]},
+    { event: "体育课是1500米测试。你平时没怎么锻炼，心里有点发怵。",
+      options: [
+        { text: "提前一周每天晨跑，认真准备", effects: { health: 6, academics: -1, happiness: -2 } },
+        { text: "找同学帮打卡（代跑）", effects: { health: -2, social: -3, academics: -1, happiness: 2 } },
+        { text: "硬着头皮跑，跑完再说", effects: { health: -3, happiness: -2, academics: 0 } },
+      ]},
+    { event: "食堂吃腻了，你开始天天点外卖。最近发现自己胖了，皮肤也变差了。",
+      options: [
+        { text: "开始研究健康饮食，偶尔自己做饭", effects: { health: 5, happiness: 2, academics: -1 } },
+        { text: "无所谓，好吃最重要", effects: { health: -5, happiness: 4, social: 1 } },
+        { text: "和同学约饭打卡食堂隐藏菜单", effects: { health: 1, social: 3, happiness: 2 } },
+      ]},
+    { event: "学校组织免费体检，你发现自己的指标有几项不太理想。",
+      options: [
+        { text: "认真对待，调整作息和饮食", effects: { health: 8, happiness: -2, academics: -1 } },
+        { text: "焦虑了几天但什么都没做", effects: { health: -1, happiness: -4 } },
+        { text: "和朋友倾诉，一起约运动", effects: { health: 4, social: 3, happiness: 2 } },
+      ]},
+    { event: "周末校园里有招聘会，虽然你才大二/大三，但听说可以提前了解行业。",
+      options: [
+        { text: "认真准备简历，去现场和企业交流", effects: { academics: 3, social: 5, happiness: 2 } },
+        { text: "随便逛逛，拿些宣传物料就回来", effects: { social: 1, happiness: 1, health: 1 } },
+        { text: "周末就是要休息，不去", effects: { happiness: 3, health: 3, social: -2 } },
+      ]},
+    { event: "你发现学校里有个很不错的讲座，但时间和一次重要的小组讨论冲突。",
+      options: [
+        { text: "去听讲座，让组员录屏讨论内容", effects: { academics: 4, social: -2, happiness: 2 } },
+        { text: "参加小组讨论，讲座看回放", effects: { academics: 2, social: 3, happiness: 0 } },
+        { text: "两个都鸽了，今天状态不好想独处", effects: { health: 3, happiness: 2, academics: -4, social: -3 } },
+      ]},
+    { event: "期末考试周临近，图书馆一座难求。你每天早上6点就要起来抢座。",
+      options: [
+        { text: "坚持早起抢座，每天学满12小时", effects: { academics: 10, health: -6, happiness: -5, social: -3 } },
+        { text: "在宿舍学，虽然效率低但舒服", effects: { academics: 2, health: 2, happiness: 1 } },
+        { text: "和几个同学轮流占座，互相监督", effects: { academics: 6, social: 4, health: -1 } },
+      ]},
+    { event: "你得到了一次去实验室跟导师做项目的机会，但要占用大量课余时间。",
+      options: [
+        { text: "加入！早点接触科研对未来有好处", effects: { academics: 8, social: 2, health: -3, happiness: -2 } },
+        { text: "委婉拒绝，先把基础课学扎实", effects: { academics: 1, health: 2, happiness: 1 } },
+        { text: "先去看看，觉得不合适再退出", effects: { academics: 3, social: 1, happiness: -1, health: -1 } },
+      ]},
+    { event: "双十一到了，你购物车里放了好多东西。花呗额度还剩不少。",
+      options: [
+        { text: "理性消费，只买真正需要的", effects: { happiness: -1 } },
+        { text: "清空购物车！开心最重要", effects: { happiness: 8, health: -1, social: -1 } },
+        { text: "买书和课程为主，投资自己", effects: { academics: 3, happiness: 1 } },
+      ]},
+    { event: "你在BBS上发了一篇帖子意外火了，但评论区有人杠你。",
+      options: [
+        { text: "理性回复，用数据和逻辑说话", effects: { social: 4, happiness: -1, academics: 1 } },
+        { text: "开小号怼回去，不能输了气势", effects: { social: -2, happiness: 2, health: -1 } },
+        { text: "不理会，删帖保平安", effects: { happiness: -3, social: -1, health: 1 } },
+      ]},
+    { event: "学期快结束了，你发现还有一门通识课的论文没写。",
+      options: [
+        { text: "认真查资料，写一篇高质量论文", effects: { academics: 7, health: -2, happiness: -2, social: -2 } },
+        { text: "东拼西凑，写个差不多的交上去", effects: { academics: 1, happiness: 1 } },
+        { text: "找代写（危险行为！）", effects: { academics: -10, social: -5, happiness: -3, health: -1 } },
+      ]},
+  ];
+
+  const FINAL_EVENTS = [
+    { event: "期末考试即将来临，这是决定你这学期命运的关键时刻。",
+      options: [
+        { text: "全力以赴冲刺，每天高效复习", effects: { academics: 12, health: -5, happiness: -4, social: -3 } },
+        { text: "保持心态平稳，稳扎稳打", effects: { academics: 6, health: 1, happiness: 1 } },
+        { text: "听天由命，看平时积累的底子", effects: { academics: -3, happiness: 2, health: 1 } },
+      ]},
+    { event: "考试前一天，你发现重点复习的章节好像不考，而你没看的可能要考。",
+      options: [
+        { text: "通宵把没看的快速过一遍", effects: { academics: 4, health: -7, happiness: -4 } },
+        { text: "相信自己的判断，按原计划复习", effects: { academics: 2, health: 1, happiness: -1 } },
+        { text: "直接睡觉，养足精神明天发挥", effects: { academics: -1, health: 5, happiness: 2 } },
+      ]},
+  ];
+
+  /* ────── 成就 ────── */
+  const ACHIEVEMENTS = [
+    { id: "gpa_king",  name: "GPA之王", desc: "学业值达到95以上", icon: "🎓" },
+    { id: "social_btr", name: "社交蝴蝶", desc: "社交值达到90以上", icon: "🦋" },
+    { id: "iron_man",   name: "铁人",     desc: "健康值从未低于40", icon: "💪" },
+    { id: "happy_dog",  name: "快乐小狗", desc: "快乐值达到95以上", icon: "🐶" },
+    { id: "balanced",   name: "均衡发展", desc: "四项属性全部≥70", icon: "⚖️" },
+    { id: "survivor",   name: "生存专家", desc: "完成16周且未触发坏结局", icon: "🏆" },
+    { id: "speedrun",   name: "速通王者", desc: "第8周前学业值达到80", icon: "⚡" },
+    { id: "comeback",   name: "绝地反击", desc: "学业值曾低于30最终≥70", icon: "🔥" },
+  ];
+
+  /* ────── 结局文案 ────── */
+  const ENDINGS = {
+    perfect:  { title: "🌟 完美毕业！", desc: "你不仅学业优异，还拥有丰富的社交生活和健康的身体。你拿到了心仪的offer，北航以你为荣！", emoji: "🏆" },
+    good:     { title: "🎉 顺利毕业！", desc: "你的大学生活充实而精彩，虽然有些小遗憾，但你已经比大多数同学做得更好了。", emoji: "🎓" },
+    normal:   { title: "📜 勉强毕业",   desc: "你磕磕绊绊地拿到了毕业证。虽然不是最好的结果，但至少没有白费这四年。", emoji: "📜" },
+    bad:      { title: "😞 学业预警",   desc: "你的学业成绩不尽如人意。辅导员找你谈了话，下学期需要加倍努力了。", emoji: "⚠️" },
+    dropout:  { title: "🚫 退学",       desc: "快乐值降到了临界点以下……你在某个深夜给父母打了电话，决定暂时离开校园。生活还很长，休息一下再出发也不错。", emoji: "💔" },
+    hospital: { title: "🏥 强制休学",   desc: "你的健康状况严重恶化，校方建议你休学一年。身体是革命的本钱，好好调养。", emoji: "🏥" },
+    quit:     { title: "👋 游戏退出",   desc: "进度已自动保存，随时可以回来继续。", emoji: "💾" },
+  };
+
+  /* ────── 学期计数器 & 历史存档 Key ────── */
+  const HISTORY_KEY = "bh_semester_history";
+  let semesterCount = parseInt(localStorage.getItem("bh_semester_count")) || 0;
+
+  function getSemesterHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+    catch(e) { return []; }
+  }
+
+  function archiveSemester() {
+    // 每次归档时递增学期编号
+    semesterCount++;
+    localStorage.setItem("bh_semester_count", semesterCount);
+
+    const record = {
+      id: Date.now(),
+      semesterNum: semesterCount,
+      playerName: state.playerName,
+      endingType: state.endingType,
+      week: state.week > state.totalWeeks ? state.totalWeeks : state.week,
+      academics: state.academics,
+      social: state.social,
+      health: state.health,
+      happiness: state.happiness,
+      achievementsUnlocked: [...state.achievementsUnlocked],
+      academicTrend: [...state.academicTrend],
+      fullHistory: state.history.map(h => ({ ...h })),
+      completedAt: new Date().toISOString(),
+    };
+    const list = getSemesterHistory();
+    list.unshift(record); // 最新的在前
+    // 最多保留 20 条
+    if (list.length > 20) list.length = 20;
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    // 删除进行中的存档
+    localStorage.removeItem("beihang_survival_save");
+    return record;
+  }
+
+  /* ────── 状态 ────── */
+  let state = {
+    academics: 50, social: 50, health: 50, happiness: 50,
+    week: 1, totalWeeks: 16,
+    history: [], hospitalCount: 0,
+    achievementsUnlocked: [], playerName: "北航学子",
+    academicTrend: [],
+    gameOver: false, endingType: null,
+  };
+
+  /* ────── API 相关 ────── */
+  const DEEPSEEK_URL = "https://api.deepseek.com/v1/chat/completions";
+  const API_TIMEOUT = 12000;
+  let apiKey = localStorage.getItem("bh_api_key") || "";
+  let selectedMode = localStorage.getItem("bh_mode") || "offline"; // 默认离线
+  let apiEnabled = selectedMode === "ai" && !!apiKey;
+
+  /* 模式切换 */
+  function selectMode(mode) {
+    selectedMode = mode;
+    localStorage.setItem("bh_mode", mode);
+    const btnOff = document.getElementById("modeOffline");
+    const btnAI = document.getElementById("modeAI");
+    const wrap = document.getElementById("apiKeyWrap");
+    if (mode === "ai") {
+      btnOff.classList.remove("active");
+      btnAI.classList.add("active");
+      wrap.classList.remove("hidden");
+    } else {
+      btnAI.classList.remove("active");
+      btnOff.classList.add("active");
+      wrap.classList.add("hidden");
+    }
+  }
+
+  function updateApiIndicator() {
+    const dot = document.getElementById("apiDot");
+    const label = document.getElementById("apiLabel");
+    const hint = document.getElementById("apiStatusHint");
+    if (apiEnabled && apiKey) {
+      dot.className = "api-dot on";
+      label.textContent = "AI 生成";
+      if (hint) { hint.textContent = "✅ API Key 已设置，将使用 DeepSeek AI 生成事件"; hint.className = "api-status on"; }
+    } else {
+      dot.className = "api-dot off";
+      label.textContent = "本地事件";
+      if (hint) { hint.textContent = "🔑 填入 API Key 即可启用 AI 实时生成事件"; hint.className = "api-status off"; }
+    }
+    // 回填输入框
+    const inp = document.getElementById("apiKeyInput");
+    if (inp && apiKey) inp.value = apiKey;
+  }
+
+  /* 点击指示灯切换 API */
+  document.addEventListener("DOMContentLoaded", () => {
+    updateApiIndicator();
+  });
+
+  /* ────── DeepSeek API 调用 ────── */
+  async function callDeepSeek() {
+    if (!apiEnabled || !apiKey) return null;
+
+    // 构建最近历史摘要
+    const recent = state.history.slice(-5).map(h =>
+      `第${h.week}周: ${h.eventSummary} (选了${h.choice.slice(0,20)})`
+    ).join("\n");
+
+    const systemPrompt = `你是一个文字冒险游戏的事件生成器。游戏背景是"北航生存指南"——玩家是北航学生，需要在一学期16周中平衡学业、社交、健康和快乐四项属性。
+
+当前状态：第${state.week}/16周 | 学业${state.academics} | 社交${state.social} | 健康${state.health} | 快乐${state.happiness}
+最近历史：${recent || "（游戏刚开始）"}
+
+请生成一个符合北航大学生活情境的事件。要求：
+1. 事件描述具体、有代入感，符合理工科院校特征
+2. 恰好3个选项A/B/C，描述简短有力
+3. 属性变化合理（单项-10到+12之间）
+4. 低属性项应给补救机会，${state.week >= 13 ? "后期应偏向期末/考试类" : ""}
+
+只返回JSON（无markdown标记）：
+{"event":"描述","options":[{"text":"选项A","effects":{"academics":3,"social":-1,"health":0,"happiness":2}},{"text":"选项B","effects":{...}},{"text":"选项C","effects":{...}}]}`;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
+
+    try {
+      const resp = await fetch(DEEPSEEK_URL, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "deepseek-chat",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: "请生成本周的游戏事件（纯JSON）。" },
+          ],
+          temperature: 0.9,
+          max_tokens: 800,
+          response_format: { type: "json_object" },
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const content = data.choices[0].message.content;
+      const obj = JSON.parse(content);
+
+      if (!obj.event || !Array.isArray(obj.options) || obj.options.length !== 3) {
+        throw new Error("格式不符");
+      }
+
+      return {
+        event: obj.event,
+        options: obj.options.map(opt => ({
+          text: opt.text,
+          effects: {
+            academics: Number(opt.effects?.academics) || 0,
+            social: Number(opt.effects?.social) || 0,
+            health: Number(opt.effects?.health) || 0,
+            happiness: Number(opt.effects?.happiness) || 0,
+          },
+        })),
+      };
+    } catch (e) {
+      console.warn("DeepSeek API 失败，回退到本地事件:", e.message);
+      return null;
+    }
+  }
+
+  /* ────── 辅助 ────── */
+  function clamp() {
+    ["academics","social","health","happiness"].forEach(a => {
+      state[a] = Math.max(0, Math.min(100, state[a]));
+    });
+  }
+
+  function applyEffects(effects) {
+    const before = { academics: state.academics, social: state.social, health: state.health, happiness: state.happiness };
+    for (const [k, v] of Object.entries(effects || {})) {
+      if (k in state) state[k] += v;
+    }
+    clamp();
+    return before;
+  }
+
+  /* ────── 渲染状态栏 ────── */
+  function renderStatus() {
+    const panel = document.getElementById("statusPanel");
+    const attrs = [
+      { key: "academics", icon: "📖", name: "学业", cls: "bar-academics" },
+      { key: "social",    icon: "🤝", name: "社交", cls: "bar-social" },
+      { key: "health",    icon: "💪", name: "健康", cls: "bar-health" },
+      { key: "happiness", icon: "😊", name: "快乐", cls: "bar-happiness" },
+    ];
+
+    let html = "";
+    attrs.forEach(a => {
+      const v = state[a.key];
+      let barCls = a.cls;
+      if (v <= 20) barCls = "bar-danger";
+      else if (v <= 35) barCls = "bar-low";
+
+      const warn = v <= 25 ? `<span class="attr-warn">⚠️</span>` : "";
+      html += `<div class="attr-row">
+        <span class="attr-icon">${a.icon}</span>
+        <span class="attr-name">${a.name}</span>
+        <div class="attr-bar-wrap"><div class="attr-bar-fill ${barCls}" style="width:${v}%"></div></div>
+        <span class="attr-val">${v}</span>${warn}
+      </div>`;
+    });
+
+    if (state.hospitalCount > 0) {
+      html += `<div class="hospital-badge">🏥 住院次数: ${state.hospitalCount} / 2</div>`;
+    }
+
+    panel.innerHTML = html;
+
+    // 更新进度
+    document.getElementById("weekLabel").textContent = `第 ${state.week}/${state.totalWeeks} 周`;
+    const pct = (state.week / state.totalWeeks) * 100;
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+
+  /* ────── 生成事件（异步：优先 API，fallback 本地预设）────── */
+  function generateLocalEvent() {
+    const pool = state.week >= 13 ? [...PRESET_EVENTS, ...FINAL_EVENTS] : PRESET_EVENTS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function showEventLoading() {
+    document.getElementById("eventArea").innerHTML = `
+      <div class="event-card">
+        <div class="event-loading">
+          <span class="spinner"></span>AI 正在生成事件…
+        </div>
+      </div>`;
+  }
+
+  async function generateEvent() {
+    if (apiEnabled && apiKey) {
+      showEventLoading();
+      const aiEvent = await callDeepSeek();
+      if (aiEvent) return aiEvent;
+      // API 失败，短暂提示后回退
+      await new Promise(r => setTimeout(r, 400));
+    }
+    return generateLocalEvent();
+  }
+
+  /* ────── 渲染事件 ────── */
+  function renderEvent(evt) {
+    const area = document.getElementById("eventArea");
+    const labels = ["A", "B", "C"];
+    const labelCls = ["label-a", "label-b", "label-c"];
+
+    let optHTML = evt.options.map((opt, i) => {
+      const effectsStr = Object.entries(opt.effects || {})
+        .filter(([,v]) => v !== 0)
+        .map(([k, v]) => {
+          const name = { academics: "学业", social: "社交", health: "健康", happiness: "快乐" }[k] || k;
+          const sign = v >= 0 ? "+" : "";
+          return `${name} ${sign}${v}`;
+        }).join(" · ");
+      return `<button class="choice-btn" onclick="Game.choose(${i})">
+        <span class="choice-label ${labelCls[i]}">${labels[i]}</span>
+        <div><div class="choice-text">${opt.text}</div>
+        <div class="choice-effects">${effectsStr}</div></div>
+      </button>`;
+    }).join("");
+
+    area.innerHTML = `
+      <div class="event-card">
+        <div class="event-label">📋 本周事件</div>
+        <div class="event-text">${evt.event}</div>
+        <div class="choices">${optHTML}</div>
+      </div>`;
+  }
+
+  /* ────── Toast（选择反馈） ────── */
+  function showToast(choiceText, effects, before) {
+    const area = document.getElementById("toastArea");
+    let deltas = "";
+    const names = { academics: "📖学业", social: "🤝社交", health: "💪健康", happiness: "😊快乐" };
+    for (const [k, v] of Object.entries(effects || {})) {
+      if (v === 0) continue;
+      const cls = v >= 0 ? "delta-pos" : "delta-neg";
+      const sign = v >= 0 ? "+" : "";
+      deltas += `<span class="effect-delta ${cls}">${names[k]||k} ${sign}${v}</span> `;
+    }
+    area.innerHTML = `<div class="toast">▶ ${choiceText}<br><small>${deltas}</small></div>`;
+  }
+
+  /* ────── 成就弹窗 ────── */
+  function showAchievement(ach) {
+    const el = document.createElement("div");
+    el.className = "ach-popup";
+    el.textContent = `${ach.icon} ${ach.name}: ${ach.desc}`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+
+  /* ────── 检查成就 ────── */
+  function checkAchievements() {
+    const conditions = {
+      gpa_king:   () => state.academics >= 95,
+      social_btr: () => state.social >= 90,
+      iron_man:   () => state.history.length > 0 && state.history.every(h => h.healthAfter >= 40),
+      happy_dog:  () => state.happiness >= 95,
+      balanced:   () => state.academics >= 70 && state.social >= 70 && state.health >= 70 && state.happiness >= 70,
+      survivor:   () => state.week > state.totalWeeks && state.academics >= 60 && state.health > 20 && state.happiness > 20,
+      speedrun:   () => state.week <= 8 && state.academics >= 80,
+      comeback:   () => state.history.some(h => h.academicsAfter < 30) && state.academics >= 70,
+    };
+    ACHIEVEMENTS.forEach(ach => {
+      if (state.achievementsUnlocked.includes(ach.id)) return;
+      try {
+        if (conditions[ach.id] && conditions[ach.id]()) {
+          state.achievementsUnlocked.push(ach.id);
+          showAchievement(ach);
+        }
+      } catch(e) {}
+    });
+  }
+
+  /* ────── 边界检查 ────── */
+  function checkBoundaries() {
+    if (state.happiness <= 20) {
+      return "dropout";
+    }
+    if (state.health <= 20) {
+      state.hospitalCount++;
+      state.health = 30;
+      state.happiness -= 10;
+      state.academics -= 5;
+      state.social += 3;
+      clamp();
+
+      state.history.push({
+        week: state.week, eventSummary: "健康过低，住院治疗", choice: "（自动）住院",
+        academicsAfter: state.academics, socialAfter: state.social,
+        healthAfter: state.health, happinessAfter: state.happiness,
+      });
+      state.academicTrend.push(state.academics);
+
+      alert(`⚠️ 你的健康状况亮起红灯！被送进了校医院……\n\n健康恢复到30，学业和快乐受到轻微影响。\n这是你第 ${state.hospitalCount} 次住院。\n${state.hospitalCount >= 2 ? "连续两次住院，强制休学！" : ""}`);
+
+      if (state.hospitalCount >= 2) {
+        return "hospital";
+      }
+    }
+    return null;
+  }
+
+  /* ────── 评定结局 ────── */
+  function evaluateEnding() {
+    const a = state.academics, s = state.social, h = state.health, hp = state.happiness;
+    if (a >= 90 && h >= 60 && s >= 60 && hp >= 60) return "perfect";
+    if (a >= 75) return "good";
+    if (a >= 60) return "normal";
+    return "bad";
+  }
+
+  /* ────── 显示结局 ────── */
+  function showEnding(type) {
+    state.gameOver = true;
+    state.endingType = type;
+
+    // 最终评定成就（基于最终属性，而非过程中）
+    checkAchievements();
+
+    // 学期结束，自动归档到历史记录
+    archiveSemester();
+    // 学期完成，周数保持在最终周（用于展示），但清除进行中的存档
+    localStorage.removeItem("beihang_survival_save");
+
+    const info = ENDINGS[type] || ENDINGS.normal;
+    const achs = state.achievementsUnlocked.map(id => {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      return a ? `${a.icon} ${a.name}` : "";
+    }).filter(Boolean);
+
+    document.getElementById("endingContent").innerHTML = `
+      <div style="font-size:64px">${info.emoji}</div>
+      <div class="overlay-title">${info.title}</div>
+      <div class="overlay-desc">${info.desc}</div>
+      <div class="overlay-stats">
+        <div>📖 学业 ${state.academics} · 🤝 社交 ${state.social} · 💪 健康 ${state.health} · 😊 快乐 ${state.happiness}</div>
+      </div>
+      ${achs.length ? `<div class="ach-list">${achs.map(a => `<span class="ach-chip">${a}</span>`).join("")}</div>` : ""}
+      <button class="btn" onclick="Game.restart()" style="margin-top:6px">🔄 再来一局</button>
+      <div style="margin-top:4px;font-size:11px;color:var(--muted)">点击 ✕ 关闭查看学业报告</div>
+    `;
+    document.getElementById("endingOverlay").classList.remove("hidden");
+
+    drawChart();
+  }
+
+  /* ────── 关闭结局弹窗，展示学业报告 ────── */
+  function closeEnding() {
+    document.getElementById("endingOverlay").classList.add("hidden");
+    renderEndingSummary();
+  }
+
+  function renderEndingSummary() {
+    const type = state.endingType || "normal";
+    const info = ENDINGS[type] || ENDINGS.normal;
+    const achs = state.achievementsUnlocked.map(id => {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      return a ? `${a.icon} ${a.name}` : "";
+    }).filter(Boolean);
+
+    const colors = { academics: "#3498db", social: "#27ae60", health: "#e74c3c", happiness: "#f39c12" };
+    const icons = { academics: "📖", social: "🤝", health: "💪", happiness: "😊" };
+    const names = { academics: "学业", social: "社交", health: "健康", happiness: "快乐" };
+
+    let statsHTML = Object.entries(colors).map(([k, c]) =>
+      `<div class="end-stat-item"><span style="color:${c};font-size:24px">${icons[k]}</span>
+       <div class="end-stat-val" style="color:${c}">${state[k]}</div>
+       <div class="end-stat-label">${names[k]}</div></div>`
+    ).join("");
+
+    document.getElementById("endingSummary").style.display = "block";
+    document.getElementById("endingSummary").innerHTML = `
+      <div class="end-title">${info.emoji} ${info.title}</div>
+      <div class="end-desc">${info.desc}</div>
+      <div class="end-stats">${statsHTML}</div>
+      ${achs.length ? `<div class="ach-list">${achs.map(a => `<span class="ach-chip">${a}</span>`).join("")}</div>` : ""}
+      <button class="btn" onclick="Game.restart()">🔄 再来一局</button>
+    `;
+
+    // 更新状态栏到最终状态
+    renderStatus();
+    // 画趋势图
+    drawChart();
+
+    // 滚动到摘要区
+    document.getElementById("endingSummary").scrollIntoView({ behavior: "smooth" });
+  }
+
+  /* ────── 趋势图 (Canvas) ────── */
+  function drawChart() {
+    const wrap = document.getElementById("chartWrap");
+    if (state.academicTrend.length < 2) { wrap.innerHTML = ""; return; }
+    wrap.innerHTML = '<canvas id="trendCanvas" width="460" height="260"></canvas>';
+    const cvs = document.getElementById("trendCanvas");
+    const ctx = cvs.getContext("2d");
+    const W = cvs.width, H = cvs.height;
+    const pad = { top: 30, right: 20, bottom: 40, left: 40 };
+    const pw = W - pad.left - pad.right;
+    const ph = H - pad.top - pad.bottom;
+
+    ctx.fillStyle = "#faf8ef";
+    ctx.fillRect(0, 0, W, H);
+
+    // 网格
+    ctx.strokeStyle = "#e0d8c8";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.top + (ph / 5) * i;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+      ctx.fillStyle = "#b0a090"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(100 - i * 20, pad.left - 10, y + 4);
+    }
+
+    // 标题
+    ctx.fillStyle = "#776e65"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`${state.playerName} 的学业变化趋势`, W / 2, 20);
+
+    // X轴
+    for (let i = 0; i < state.totalWeeks; i++) {
+      const x = pad.left + (pw / (state.totalWeeks - 1)) * i;
+      ctx.fillStyle = "#b0a090"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(i + 1, x, H - pad.bottom + 20);
+    }
+    ctx.fillText("周数", W / 2, H - 5);
+
+    // 折线
+    const pts = state.academicTrend.map((v, i) => ({
+      x: pad.left + (pw / Math.max(state.totalWeeks - 1, 1)) * i,
+      y: pad.top + ph - (v / 100) * ph,
+    }));
+
+    // 填充
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pad.top + ph);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, pad.top + ph);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(52,152,219,0.12)";
+    ctx.fill();
+
+    // 线
+    ctx.strokeStyle = "#3498db"; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+    ctx.beginPath(); pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
+
+    // 点
+    pts.forEach(p => {
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3498db"; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 住院标记
+    state.history.forEach(h => {
+      if (h.eventSummary && h.eventSummary.includes("住院")) {
+        const idx = h.week - 1;
+        if (idx < pts.length) {
+          ctx.font = "18px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("🏥", pts[idx].x, pts[idx].y - 14);
+        }
+      }
+    });
+
+    // 参考线
+    [{v: 60, c: "#27ae60", l: "及格线"},{v: 80, c: "#f39c12", l: "优秀线"}].forEach(r => {
+      const y = pad.top + ph - (r.v / 100) * ph;
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = r.c; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = r.c;
+      ctx.fillText(r.l, W - pad.right - 35, y - 6);
+    });
+  }
+
+  /* ────── 存档 / 读档（仅进行中的游戏可存档）────── */
+  function save() {
+    if (state.gameOver) { alert("⚠️ 游戏已结束，请开始新学期后再存档"); return; }
+    if (state.week === 1 && state.history.length === 0) { alert("⚠️ 请至少完成一回合后再存档"); return; }
+    const data = { ...state, history: state.history, academicTrend: state.academicTrend,
+                   achievementsUnlocked: state.achievementsUnlocked, savedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem("beihang_survival_save", JSON.stringify(data));
+      alert("✅ 游戏已保存！");
+    } catch(e) { alert("❌ 存档失败: " + e.message); }
+  }
+
+  async function load() {
+    try {
+      const raw = localStorage.getItem("beihang_survival_save");
+      if (!raw) { alert("📂 没有找到存档"); return; }
+      const data = JSON.parse(raw);
+      state = { ...state, ...data };
+      state.gameOver = false; state.endingType = null;
+      localStorage.removeItem("beihang_survival_save");
+      document.getElementById("endingOverlay").classList.add("hidden");
+      document.getElementById("toastArea").innerHTML = "";
+      document.getElementById("chartWrap").innerHTML = "";
+      document.getElementById("endingSummary").style.display = "none";
+      renderStatus();
+      currentEvent = await generateEvent();
+      renderEvent(currentEvent);
+      alert(`📂 读档成功！从第 ${state.week} 周继续。`);
+    } catch(e) { alert("❌ 读档失败: " + e.message); }
+  }
+
+  /* ────── 历史记录 ────── */
+  function showHistory() {
+    const overlay = document.getElementById("historyOverlay");
+    overlay.classList.remove("hidden");
+    renderHistoryList();
+  }
+
+  function closeHistory() {
+    document.getElementById("historyOverlay").classList.add("hidden");
+  }
+
+  function renderHistoryList() {
+    const container = document.getElementById("historyListContent");
+    const list = getSemesterHistory();
+    if (list.length === 0) {
+      container.innerHTML = '<div class="history-empty">暂无已完成的学期记录<br><small>完成一学期后会自动存档到这里</small></div>';
+      return;
+    }
+    const endMap = {};
+    Object.values(ENDINGS).forEach(e => { endMap[e.title] = e.emoji; });
+
+    container.innerHTML = list.map((r, i) => {
+      const info = ENDINGS[r.endingType] || ENDINGS.normal;
+      const achs = (r.achievementsUnlocked || []).map(id => {
+        const a = ACHIEVEMENTS.find(x => x.id === id);
+        return a ? a.icon : "";
+      }).join(" ");
+      const date = r.completedAt ? new Date(r.completedAt).toLocaleDateString("zh-CN") : "";
+      return `<div class="history-item" onclick="Game.viewHistoryDetail(${i})">
+        <span class="hi-emoji">${info.emoji}</span>
+        <div class="hi-info">
+          <div class="hi-title">第${r.semesterNum}学期 · ${info.title}</div>
+          <div class="hi-meta">${r.playerName} · ${date} · 共${r.week}周 ${achs}</div>
+          <div class="hi-stats">📖${r.academics} 🤝${r.social} 💪${r.health} 😊${r.happiness}</div>
+        </div>
+        <button class="hi-delete" onclick="event.stopPropagation();Game.deleteHistoryItem(${i})" title="删除此记录">🗑</button>
+      </div>`;
+    }).join("");
+  }
+
+  function viewHistoryDetail(idx) {
+    const list = getSemesterHistory();
+    const r = list[idx];
+    if (!r) return;
+    const info = ENDINGS[r.endingType] || ENDINGS.normal;
+    const achs = (r.achievementsUnlocked || []).map(id => {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      return a ? `${a.icon} ${a.name}` : "";
+    }).filter(Boolean);
+
+    // 构建详细事件列表
+    let eventsHTML = "";
+    if (r.fullHistory && r.fullHistory.length > 0) {
+      eventsHTML = `<div style="margin-top:6px;font-size:11px;max-height:180px;overflow-y:auto;text-align:left;border-top:1px solid #eee;padding-top:6px">`;
+      r.fullHistory.forEach(h => {
+        eventsHTML += `<div style="margin-bottom:3px;padding:4px 6px;background:#faf8ef;border-radius:4px">
+          <b>第${h.week}周</b> ${h.eventSummary || ""}<br>
+          <span style="color:#8f7a66">→ ${h.choice || ""}</span></div>`;
+      });
+      eventsHTML += `</div>`;
+    }
+
+    // 展示在历史弹窗中（替换列表内容）
+    document.getElementById("historyListContent").innerHTML = `
+      <div style="text-align:center">
+        <div style="font-size:48px">${info.emoji}</div>
+        <div style="font-size:20px;font-weight:800">第${r.semesterNum}学期 · ${info.title}</div>
+        <div style="font-size:12px;color:var(--muted)">${r.playerName} · ${r.completedAt ? new Date(r.completedAt).toLocaleString("zh-CN") : ""}</div>
+        <div style="margin:10px 0;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+          <div style="text-align:center"><span style="font-size:24px">📖</span><br><b style="color:#3498db">${r.academics}</b><br><small>学业</small></div>
+          <div style="text-align:center"><span style="font-size:24px">🤝</span><br><b style="color:#27ae60">${r.social}</b><br><small>社交</small></div>
+          <div style="text-align:center"><span style="font-size:24px">💪</span><br><b style="color:#e74c3c">${r.health}</b><br><small>健康</small></div>
+          <div style="text-align:center"><span style="font-size:24px">😊</span><br><b style="color:#f39c12">${r.happiness}</b><br><small>快乐</small></div>
+        </div>
+        ${achs.length ? `<div class="ach-list">${achs.map(a => `<span class="ach-chip">${a}</span>`).join("")}</div>` : ""}
+        ${eventsHTML}
+        <button class="btn btn-sm btn-outline" onclick="Game.renderHistoryList()" style="margin-top:10px">← 返回列表</button>
+      </div>`;
+  }
+
+  function deleteHistoryItem(idx) {
+    if (!confirm("确定删除这条学期记录？")) return;
+    const list = getSemesterHistory();
+    list.splice(idx, 1);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    renderHistoryList();
+  }
+
+  function clearAllHistory() {
+    if (!confirm("确定清空全部历史记录？此操作不可恢复！")) return;
+    localStorage.removeItem(HISTORY_KEY);
+    localStorage.setItem("bh_semester_count", "0");
+    semesterCount = 0;
+    renderHistoryList();
+  }
+
+  /* ────── 选择处理 ────── */
+  async function choose(idx) {
+    if (state.gameOver) return;
+
+    const evt = currentEvent;
+    const opt = evt.options[idx];
+    const before = applyEffects(opt.effects);
+    showToast(`${["A","B","C"][idx]}: ${opt.text}`, opt.effects, before);
+
+    state.history.push({
+      week: state.week, eventSummary: evt.event.slice(0, 60),
+      choice: `${["A","B","C"][idx]}: ${opt.text}`,
+      academicsAfter: state.academics, socialAfter: state.social,
+      healthAfter: state.health, happinessAfter: state.happiness,
+    });
+    state.academicTrend.push(state.academics);
+
+    // 边界检查
+    const boundary = checkBoundaries();
+    if (boundary) {
+      showEnding(boundary);
+      return;
+    }
+
+    // 推进
+    state.week++;
+    if (state.week > state.totalWeeks) {
+      const ending = evaluateEnding();
+      showEnding(ending);
+      return;
+    }
+
+    renderStatus();
+    currentEvent = await generateEvent();
+    renderEvent(currentEvent);
+
+    // 自动存档
+    try {
+      const data = { ...state, history: state.history, academicTrend: state.academicTrend,
+                     achievementsUnlocked: state.achievementsUnlocked, savedAt: new Date().toISOString() };
+      localStorage.setItem("beihang_survival_save", JSON.stringify(data));
+    } catch(e) {}
+  }
+
+  /* ────── 当前事件 ────── */
+  let currentEvent = null;
+
+  /* ────── 开始 / 重启 ────── */
+  async function start() {
+    const name = document.getElementById("nameInput").value.trim();
+
+    // 根据选择模式启用 API
+    if (selectedMode === "ai") {
+      const keyInput = document.getElementById("apiKeyInput").value.trim();
+      if (keyInput) {
+        apiKey = keyInput;
+        localStorage.setItem("bh_api_key", apiKey);
+      }
+      apiEnabled = !!apiKey;
+    } else {
+      apiEnabled = false;
+    }
+    updateApiIndicator();
+
+    state = {
+      academics: 50, social: 50, health: 50, happiness: 50,
+      week: 1, totalWeeks: 16,
+      history: [], hospitalCount: 0,
+      achievementsUnlocked: [], playerName: name || "北航学子",
+      academicTrend: [50],
+      gameOver: false, endingType: null,
+    };
+
+    document.getElementById("welcomeOverlay").classList.add("hidden");
+    document.getElementById("endingOverlay").classList.add("hidden");
+    document.getElementById("toastArea").innerHTML = "";
+    document.getElementById("chartWrap").innerHTML = "";
+    document.getElementById("endingSummary").style.display = "none";
+    localStorage.removeItem("beihang_survival_save");
+
+    renderStatus();
+    currentEvent = await generateEvent();
+    renderEvent(currentEvent);
+  }
+
+  async function restart() {
+    document.getElementById("endingOverlay").classList.add("hidden");
+    document.getElementById("toastArea").innerHTML = "";
+    document.getElementById("chartWrap").innerHTML = "";
+    document.getElementById("endingSummary").style.display = "none";
+
+    state = {
+      academics: 50, social: 50, health: 50, happiness: 50,
+      week: 1, totalWeeks: 16,
+      history: [], hospitalCount: 0,
+      achievementsUnlocked: [], playerName: state.playerName,
+      academicTrend: [50],
+      gameOver: false, endingType: null,
+    };
+    localStorage.removeItem("beihang_survival_save");
+
+    renderStatus();
+    currentEvent = await generateEvent();
+    renderEvent(currentEvent);
+  }
+
+  /* ────── 初始化 ────── */
+  async function init() {
+    // 恢复模式 & API Key
+    selectedMode = localStorage.getItem("bh_mode") || "offline";
+    apiKey = localStorage.getItem("bh_api_key") || "";
+    apiEnabled = (selectedMode === "ai" && !!apiKey);
+
+    // 恢复 UI 状态
+    selectMode(selectedMode);
+    updateApiIndicator();
+    const inp = document.getElementById("apiKeyInput");
+    if (inp && apiKey) inp.value = apiKey;
+
+    renderStatus();
+
+    // 检查是否有存档
+    const raw = localStorage.getItem("beihang_survival_save");
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        document.getElementById("saveHint").textContent =
+          `📂 发现存档：第 ${data.week} 周 · 学业 ${data.academics}`;
+      } catch(e) {}
+    }
+
+    // 默认展示一个事件预览
+    currentEvent = await generateEvent();
+    renderEvent(currentEvent);
+  }
+
+  // 暴露到全局
+  return { start, restart, choose, save, load, init, closeEnding, selectMode,
+           showHistory, closeHistory, deleteHistoryItem, clearAllHistory, renderHistoryList, viewHistoryDetail };
+})();
+
+// 页面加载
+document.addEventListener("DOMContentLoaded", () => {
+  Game.init();
+});
+</script>
+</body>
+</html>
